@@ -1,0 +1,180 @@
+Hospital Microservices
+
+* Descripción del proyecto
+
+Este proyecto implementa una aplicación distribuida basada en arquitectura de microservicios para la gestión básica de un hospital.
+
+La solución está compuesta por tres microservicios independientes y un API Gateway que actúa como punto único de entrada.
+
+El sistema permite gestionar:
+
+Pacientes
+
+Médicos
+
+Citas médicas
+
+La arquitectura demuestra desacoplamiento entre servicios, comunicación mediante APIs REST, persistencia de datos y manejo adecuado de errores.
+
+* Arquitectura del sistema
+
+El sistema está dividido en los siguientes módulos:
+
+🔹 ms-pacientes (Puerto 8081)
+
+Gestiona la información de los pacientes.
+
+Funciones:
+
+Crear paciente
+
+Listar pacientes
+
+Obtener paciente por ID
+
+Actualizar paciente
+
+Base de datos: H2 (en memoria)
+
+🔹 ms-medicos (Puerto 8082)
+
+Gestiona la información del personal médico.
+
+Funciones:
+
+Crear médico
+
+Listar médicos
+
+Obtener médico por ID
+
+Consultar por especialidad
+
+Base de datos: H2 (en memoria)
+
+🔹 ms-citas (Puerto 8083)
+
+Gestiona las citas médicas.
+
+Funciones:
+
+Crear cita
+
+Listar citas
+
+Obtener cita por ID
+
+Cancelar cita
+
+Reglas de negocio:
+
+Verifica que el paciente exista (llamada REST a ms-pacientes)
+
+Verifica que el médico exista (llamada REST a ms-medicos)
+
+No permite crear citas con fecha pasada
+
+El estado inicial es PROGRAMADA
+
+Estados posibles:
+
+PROGRAMADA
+
+CANCELADA
+
+Base de datos: H2 (en memoria)
+
+🔹 API Gateway (Puerto 8080)
+
+Actúa como punto único de entrada al sistema.
+
+Rutas configuradas:
+
+/pacientes/** → ms-pacientes
+
+/medicos/** → ms-medicos
+
+/citas/** → ms-citas
+
+Todas las peticiones deben realizarse a través del puerto 8080.
+
+*  Comunicación entre microservicios
+
+El microservicio ms-citas utiliza WebClient para comunicarse con:
+
+ms-pacientes
+
+ms-medicos
+
+Esto permite validar la existencia de paciente y médico antes de crear una cita.
+
+*  Tecnologías utilizadas
+
+Java 17
+
+Spring Boot 3.3.2
+
+Spring Cloud Gateway
+
+Spring Data JPA
+
+H2 Database
+
+WebClient (REST)
+
+Maven
+
+Swagger / OpenAPI
+
+ Instrucciones de ejecución
+1) Clonar el proyecto
+git clone <repositorio>
+2️) Ejecutar los microservicios en este orden:
+
+ms-pacientes (8081)
+
+ms-medicos (8082)
+
+ms-citas (8083)
+
+api-gateway (8080)
+
+3) Acceder mediante API Gateway
+
+Ejemplos:
+
+http://localhost:8080/pacientes
+http://localhost:8080/medicos
+http://localhost:8080/citas
+ Ejemplos de endpoints
+Crear paciente
+
+POST → /pacientes
+
+{
+  "nombre": "Juan",
+  "apellido": "Perez",
+  "dni": "12345678A",
+  "fechaNacimiento": "1990-05-10"
+}
+Crear médico
+
+POST → /medicos
+
+{
+  "nombre": "Dr. Lopez",
+  "especialidad": "Cardiologia",
+  "numeroColegiado": "COL123"
+}
+Crear cita
+
+POST → /citas
+
+{
+  "pacienteId": 1,
+  "medicoId": 1,
+  "fechaHora": "2026-04-10T10:00:00"
+}
+Cancelar cita
+
+PUT → /citas/{id}/cancelar

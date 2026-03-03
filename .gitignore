@@ -1,0 +1,5 @@
+# Project exclude paths
+/api-gateway/target/
+/ms-citas/target/
+/ms-medicos/target/
+/ms-pacientes/target/
